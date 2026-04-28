@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "PDFManagers"   # 库名字（pip install 用）
+version = "1.0.2"
+description = "A powerful PDF generator based on ReportLab"
+readme = "README.md"  # 指向你的 README 文件
+dependencies = [
+    "reportlab",   # 自动安装依赖
+]
+requires-python = ">=3.8"
+
+
+authors = [
+    { name="Ma Jianfei", email="1005413326@qq.com" }
+]
+license = { file = "LICENSE" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: Free For Educational Use",
+    "Operating System :: OS Independent",
+]
+keywords = ["pdf", "reportlab", "generator"]
+
+[project.urls]
+Homepage = "https://github.com/jianfei1234/PDFManagers"
