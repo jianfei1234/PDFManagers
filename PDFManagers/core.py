@@ -35,7 +35,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.colors import Color, black
 from reportlab.lib.units import inch, mm
 import io
-
+import matplotlib.pyplot as plt
+from reportlab.pdfbase import pdfmetrics
 
 
 
@@ -45,7 +46,7 @@ import io
 
 #定义pdf类，基于canvas
 class PDFManager:
-    def __init__(self, pdfpath, CNfont = None):
+    def __init__(self, pdfpath, CNfont = None, CNfontbd = None):
         self.normal_style = None
         self.pdfpath = pdfpath
 
@@ -60,10 +61,10 @@ class PDFManager:
 
         #字体设置
         self.fontname = 'SimHei' if CNfont else 'Helvetica'
-        #self.fontnamebd = 'SimHeibd'
+        self.fontnamebd = 'SimHeibd' if CNfontbd else 'Helvetica'
         #中文字体路径
         self.fontname_path = CNfont
-        #self.fontnamebd_path = r"data\msyhbd.ttc"
+        self.fontnamebd_path = CNfontbd
 
         # 文本区域计算
         self.text_area_width = self.page_width - self.margin - self.margin
@@ -86,7 +87,7 @@ class PDFManager:
 
         #字体注册
         if CNfont:
-            self.zitizhuce(fontnames = [('SimHei', self.fontname_path)])
+            self.zitizhuce(fontnames = [('SimHei', self.fontname_path), ('SimHeibd', self.fontnamebd_path)])
 
     #初始化样式
     def init_styles(self):
@@ -736,10 +737,12 @@ class PDFManager:
     def zitizhuce(self, fontnames = [('SimHei', r"data\msyh.ttc"), ('SimHeibd', r"data\msyhbd.ttc")]):
         # 注册中文字体
         msyh_regular = fontnames[0][1]  # 常规体
-        #msyh_bold = get_resource_path(fontnames[1][1])  # 粗体
+        msyh_bold = fontnames[1][1]  # 粗体
         # 2. 分别注册每种字体（常规、粗体、斜体、粗斜体）
-        pdfmetrics.registerFont(TTFont(fontnames[0][0], msyh_regular))  # 常规体
-        #pdfmetrics.registerFont(TTFont(fontnames[1][0], msyh_bold))  # 粗体
+        if msyh_regular:
+            pdfmetrics.registerFont(TTFont(fontnames[0][0], msyh_regular))  # 常规体
+        if msyh_bold:
+            pdfmetrics.registerFont(TTFont(fontnames[1][0], msyh_bold))  # 粗体
         """
         # 3. 注册字体家族，关联四种样式
         pdfmetrics.registerFontFamily('tt_family',
@@ -749,6 +752,9 @@ class PDFManager:
     #保存pdf
     def save(self):
         self.canvas.save()
+
+
+
 
 
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "PDFManagers"   # 库名字（pip install 用）
-version = "1.0.2"
+version = "1.0.3"
 description = "A powerful PDF generator based on ReportLab"
 readme = "README.md"  # 指向你的 README 文件
 dependencies = [

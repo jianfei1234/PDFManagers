@@ -11,12 +11,12 @@ from reportlab.lib.colors import Color
 
 
 if __name__ == '__main__':
-    pdf = PDFManager('text', )
+    pdf = PDFManager('text', CNfont=r"data\msyh.ttc", CNfontbd=r"data\msyhbd.ttc")
     pdf._defined_yejiao()
     pdf.yemei()
 
     # 添加段落
-    paragraph = [[('dd换行d' * 30,)], [('dd换行d' * 30,)]]
+    paragraph = [[('dd换行d' * 30, 'SimHeibd')], [('dd换行d' * 30,)]]
     pdf.draw_multiple_styled_paragraphs(paragraph,
                                         max_width=400,
                                         border_color='red',
@@ -34,6 +34,5 @@ if __name__ == '__main__':
     pdf.draw_table(data)
 
     pdf.save()
-
 
 

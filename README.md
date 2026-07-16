@@ -71,10 +71,8 @@ pdf._add_picture(plt)
 data = [['ddd', 'fgd\n\nggd', 'ss\ndf', 'dgdf', 'fff'],
         ['ddd', 'fgdggd', 'ssdf', 'dgdf', 'fff'],
         ['ddd', 'fg\ndggd', 'ssdf', 'dgdf', 'fff'],
-        ['ddd', 'fgdggd', 'ssdfg\ngfdfgdf', 'dgdf', 'fff'],
-        ['ddd', 'fgd|d', 'ssdf', 'dgdf', 'fff'],
-        ['d|d|d', 'fgdggd', 'ssdf', 'dgdf', 'fff']]
-pdf.draw_table(data)
+        ['ddd', 'fgdggd', 'ssdfg\ngfdfgdf', 'dgdf', 'fff'],]
+pdf.draw_table(data, caption='title', note='note')
 ```
 
 保存
