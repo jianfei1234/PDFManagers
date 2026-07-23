@@ -35,7 +35,6 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.colors import Color, black
 from reportlab.lib.units import inch, mm
 import io
-import matplotlib.pyplot as plt
 from reportlab.pdfbase import pdfmetrics
 
 
@@ -47,6 +46,8 @@ from reportlab.pdfbase import pdfmetrics
 #定义pdf类，基于canvas
 class PDFManager:
     def __init__(self, pdfpath, CNfont = None, CNfontbd = None):
+        if not pdfpath.endswith('.pdf'):
+            pdfpath = pdfpath + '.pdf'
         self.normal_style = None
         self.pdfpath = pdfpath
 
@@ -78,9 +79,7 @@ class PDFManager:
         self.current_y = self.page_height - self.margin  # y轴向下递减
 
         #新建文档
-        if not pdfpath.endswith('.pdf'):
-            pdfpath = pdfpath + '.pdf'
-        self.canvas = canvas.Canvas(pdfpath, pagesize=A4)
+        self.canvas = canvas.Canvas(self.pdfpath, pagesize=A4)
 
         #初始化格式
         self.init_styles()
@@ -127,7 +126,7 @@ class PDFManager:
         # 表题样式
         self.caption_style = ParagraphStyle(
             name="CaptionStyle",
-            fontName=self.fontname,
+            fontName=self.fontnamebd,
             fontSize=12,
             leading=16,
             wordWrap='CJK',
@@ -153,7 +152,11 @@ class PDFManager:
 
     #添加表格
     #只能设置对齐方式，不能放置在任意坐标
-    def draw_table(self, data, table_style=None, spans=None, caption=None, note=None,
+    #无法自定义设置文本加粗对齐，因为在init_styles里面强制设置了，表头粗体表格不加粗，无法每个单元格设置
+    def draw_table(self, data, table_style=None,
+                   spans=None,              #合并单元格，[(0,1,0,2), (2,2,2,3)]
+                   caption=None,            #表头
+                   note=None,               #注释
                    col_widths=None,         #列宽
                    table_align="center",    #表格对齐方式（left/center/right）
                    caption_align=None,      #标题对齐方式（0左/1中/2右）
@@ -163,14 +166,19 @@ class PDFManager:
         # -------------------------- 文本自动换行处理 --------------------------
         # 表格单元格
         wrapped_data = []
-        for row in data:
+        for i, row in enumerate(data):
             wrapped_row = []
             for cell in row:
+                '''
+                if i == 0:
+                    cell = "<font color='white'>" + cell + "</font>"
+                '''
                 if isinstance(cell, str):
                     wrapped_row.append(Paragraph(cell.replace('\n', '<br/>'), self.cell_style))
                 else:
                     wrapped_row.append(cell)
             wrapped_data.append(wrapped_row)
+
 
         # 表题
         caption_para = None
@@ -193,20 +201,34 @@ class PDFManager:
         table = Table(wrapped_data, colWidths=col_widths)
         # 表格样式
         if table_style is None:
-            table_style = TableStyle([
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),  # 顶部对齐，不起作用，看cell_style样式
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            table_style = [
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                #('ALIGN', (0, 0), (-1, -1), 'LEFT'),   #没用，因为init_styles里面已经设置了居中对齐
                 ('BACKGROUND', (0, 0), (-1, 0), colors.gray),  # 表头背景色
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),  # 表头文字色
-                ('FONTNAME', (0, 0), (-1, 0), self.fontname),  # 表头字体加粗
-                ('FONTSIZE', (0, 0), (-1, 0), 12),  # 表头字体大小
-                ('FONTNAME', (0, 1), (-1, -1), self.fontname),  # 内容使用宋体
-                ('FONTSIZE', (0, 1), (-1, -1), 10),  # 内容字体大小10
-                ('BOTTOMPADDING', (0, 0), (-1, 0), 6),  # 表头底部边距
+                #('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),  # 表头文字色
+                #('FONTNAME', (0, 0), (-1, 0), self.fontnamebd),  # 表头字体加粗
+                #('FONTSIZE', (0, 0), (-1, 0), 12),  # 表头字体大小
+                #('FONTNAME', (0, 1), (-1, -1), self.fontname),  # 内容使用宋体
+                #('FONTSIZE', (0, 1), (-1, -1), 10),  # 内容字体大小10
+                #('BOTTOMPADDING', (0, 0), (-1, 0), 6),  # 表头底部边距
                 ('BACKGROUND', (0, 1), (-1, -1), colors.beige),  # 表格内容背景色
                 ('GRID', (0, 0), (-1, -1), 1, colors.black),  # 表格边框和网格线
-            ])
+                #("LINEABOVE", (0, 0), (-1, -1), 1, "#e8eef8"),  # 顶粗线
+                #("LINEBELOW", (0, 0), (-1, -1), 1, "#e8eef8"),  # 表头下细线
+                #("LINEBEFORE", (0, 0), (-1, -1), 0, colors.transparent),
+                #("LINEAFTER", (0, 0), (-1, -1), 0, colors.transparent),
+            ]
 
+        '''
+        #添加单元格阴影
+        from itertools import cycle
+        shade_colors = cycle([colors.white, "#f7f9ff"])
+        for row in range(1, len(wrapped_data)):
+            color = next(shade_colors)
+            table_style.append(("BACKGROUND", (0, row), (-1, row), color))
+        '''
+        table_style = TableStyle(table_style)
+        #合并单元格
         for (s_col, s_row, e_col, e_row) in spans:
             table_style.add('SPAN', (s_col, s_row), (e_col, e_row))
 
@@ -426,7 +448,7 @@ class PDFManager:
         self.canvas.restoreState()
 
     def _draw_background_and_border(self, x=None, y=None, width=None, height=80, bg_color=None, border_color=Color(142/255, 182/255, 6/255), border_width=1,
-                                    gradient_start=None, gradient_end=None, gradient_direction="vertical"):
+                                    gradient_start=None, gradient_end=None, gradient_direction="vertical", line_dot = 0):
         """
         绘制背景（纯色/渐变）和边框
         :param x: 左上角x坐标
@@ -439,6 +461,7 @@ class PDFManager:
         :param gradient_start: 渐变起始颜色，与gradient_end配合使用
         :param gradient_end: 渐变结束颜色，与gradient_start配合使用
         :param gradient_direction: 渐变方向：vertical/horizontal
+        :param line_dot：0表示实线，其余表示虚线
         """
         self.canvas.saveState()
         # 默认参数
@@ -458,7 +481,7 @@ class PDFManager:
         if border_color:
             self.canvas.setStrokeColor(border_color)
             self.canvas.setLineWidth(border_width)
-            self.canvas.setDash(array=[5,3])  # 第二个参数为偏移量（0表示无偏移）
+            self.canvas.setDash(array=[5, line_dot])  # 第二个参数为偏移量（0表示无偏移）
             self.canvas.rect(x, y - height, width, height, fill=0, stroke=1)
 
         self.canvas.restoreState()
@@ -752,6 +775,7 @@ class PDFManager:
     #保存pdf
     def save(self):
         self.canvas.save()
+
 
 
 
