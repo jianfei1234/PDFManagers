@@ -22,6 +22,7 @@ Project Homepage: https://github.com/jianfei1234
 
 
 
+
 from reportlab.platypus import Table, TableStyle, Paragraph
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
@@ -35,6 +36,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.colors import Color, black
 from reportlab.lib.units import inch, mm
 import io
+import matplotlib.pyplot as plt
 from reportlab.pdfbase import pdfmetrics
 
 
@@ -490,7 +492,7 @@ class PDFManager:
     def draw_styled_paragraph(self, styled_segments, x=None, y=None, max_width=None, line_spacing=None,
                               paragraph_spacing=None, manual_break_char="|",
                               bg_color=None, border_color=None, border_width=1, padding=8,
-                              gradient_start=None, gradient_end=None, gradient_direction="vertical"):
+                              gradient_start=None, gradient_end=None, gradient_direction="vertical", line_dot = 0):
         """
         绘制带样式的文本，支持片段级对齐方式、手动换行和自动换行，新增渐变背景色功能
         styled_segments: 样式化文本片段列表，每个元素为：
@@ -692,7 +694,8 @@ class PDFManager:
                 x, self.current_y,
                 max_width, total_height,
                 bg_color, border_color, border_width,
-                gradient_start, gradient_end, gradient_direction
+                gradient_start, gradient_end, gradient_direction,
+                line_dot,
             )
 
         # 绘制所有行
@@ -747,13 +750,13 @@ class PDFManager:
     def draw_multiple_styled_paragraphs(self, multiple_styled_segments, x=None, y=None, max_width=None,
                                         line_spacing=None, paragraph_spacing=None, manual_break_char="|",
                                         bg_color=None, border_color=None, border_width=1, padding=8,
-                                        gradient_start=None, gradient_end=None, gradient_direction="vertical"):
+                                        gradient_start=None, gradient_end=None, gradient_direction="vertical", line_dot = 0):
         #self.current_y = y if y is not None else self.current_y
         for para in copy.deepcopy(multiple_styled_segments):
             self.draw_styled_paragraph(para, x, y, max_width, line_spacing,
                                        paragraph_spacing, manual_break_char,
                                        bg_color, border_color, border_width, padding,
-                                       gradient_start, gradient_end, gradient_direction)
+                                       gradient_start, gradient_end, gradient_direction, line_dot)
             y = self.current_y if y else y
 
     #注册字体
@@ -775,6 +778,7 @@ class PDFManager:
     #保存pdf
     def save(self):
         self.canvas.save()
+
 
 
 
